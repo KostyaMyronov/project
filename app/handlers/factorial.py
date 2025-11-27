@@ -1,24 +1,25 @@
 from aiogram.fsm.state import StatesGroup, State
 from aiogram.fsm.context import FSMContext
-from aiogram.filters import Command
-from aiogram import types
+from aiogram import types, F
 from app.handlers.create_bot import dp
+from localization import lang
+from get_user_lang import user_lang
 
 class Reg(StatesGroup):
     wanted_factorial = State()
 
-@dp.message(Command(commands=['factorial']))
+@dp.message(F.text == lang[user_lang]['factorial'])
 async def factorial(message: types.Message):
     markup = types.InlineKeyboardMarkup(inline_keyboard=[
-        [types.InlineKeyboardButton(text='Count factorial', callback_data='factorial')]
+        [types.InlineKeyboardButton(text=lang[user_lang]['count_factorial'], callback_data='factorial')]
     ]
     )
-    await message.answer(text='Click to process', reply_markup=markup)
+    await message.answer(text=lang[user_lang]['click_to_process_factorial'], reply_markup=markup)
 
 @dp.callback_query()
 async def callback(call, state: FSMContext):
     await state.set_state(Reg.wanted_factorial)
-    await call.message.answer(text='Enter number')
+    await call.message.answer(text=lang[user_lang]['enter_number'])
 
 @dp.message(Reg.wanted_factorial)
 async def solve(message: types.Message, state: FSMContext):
@@ -29,8 +30,8 @@ async def solve(message: types.Message, state: FSMContext):
                 factorial *= i
             await message.answer(f'!{message.text} = {factorial}')
         else:
-            await message.answer(f'Number must be natual')
+            await message.answer(text=lang[user_lang]['number_must_be_natural'])
     except ValueError:
-        await message.answer(f'Number must be natual')
+        await message.answer(text=lang[user_lang]['number_must_be_natural'])
 
     await state.clear()

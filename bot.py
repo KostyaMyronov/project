@@ -11,6 +11,7 @@ async def main():
         level=logging.INFO,
         format='%(asctime)s - %(levelname)s - %(name)s - %(message)s'
     )
+
     logger.error('Starting bot')
     config = load_config('config/bot.ini')
     conn = sqlite3.connect(config['bot']['way'])
@@ -23,6 +24,7 @@ async def main():
             "reminder_id" INTEGER,
             PRIMARY KEY("user_chat_id"))'''
     )
+
     await dp.start_polling(bot)
 
 if '__main__' == __name__:
